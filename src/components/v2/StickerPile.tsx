@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { CURSOR, GITHUB, JAVASCRIPT, MONGODB, OPENAI, TYPESCRIPT } from "./brandIcons";
@@ -13,6 +14,13 @@ import { DESIGNS } from "./peelArt";
  * show. When the row scrolls into view they rise to that peeking height one
  * after another; under the pointer a sticker pops up out of the drawer and
  * straightens. No cards and no names: the logos are the content.
+ *
+ * Phones and tablets (below 1200px) have no hover, so there one tap anywhere
+ * on the drawer makes every sticker bounce up out of it, one after another, and
+ * straighten; another tap tucks them all back. Popped stickers stay upright and
+ * only grow a little, so they keep clear of each other. On phones the stickers
+ * are sized from the row's width so tilted neighbours never touch either
+ * (Anne, 2026-11-22). Desktop is as before.
  *
  * Framer, Figma, Notion, Claude and React reuse the peel-board artwork
  * (peelArt.tsx). GPT and Cursor use the official marks from simple-icons
@@ -62,42 +70,109 @@ function Sticker({ tool }: { tool: Tool }) {
 
 export function StickerPile() {
   const reduce = useReducedMotion() ?? false;
+  const [seen, setSeen] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [open, setOpen] = useState(false);
+  // tap-to-pop is for phone and tablet widths only; desktop keeps hover alone
+  const [tapMode, setTapMode] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1199.98px)");
+    const sync = () => {
+      setTapMode(mq.matches);
+      if (!mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   return (
-    <div className="relative mx-auto h-[96px] w-full max-w-[960px] tablet:h-[124px] desktop:h-[148px]">
-      {/* taller than the first version (76/88/100) so the stickers have air above them (Anne, 2026-11-20) */}
+    <div
+      className={`relative mx-auto h-[60px] w-full max-w-[960px] [--drawer:28px] tablet:h-[88px] tablet:[--drawer:36px] desktop:h-[148px] desktop:[--drawer:48px] ${
+        tapMode ? "cursor-pointer select-none" : ""
+      }`}
+      style={{ WebkitTapHighlightColor: "transparent" }}
+      /* phones and tablets: one tap on the drawer pops every sticker out, the next tucks them back */
+      onClick={tapMode ? () => setOpen((o) => !o) : undefined}
+      role={tapMode ? "button" : undefined}
+      tabIndex={tapMode ? 0 : undefined}
+      aria-expanded={tapMode ? open : undefined}
+      aria-label={tapMode ? (open ? "Tuck the tool stickers back" : "Pop out the tool stickers") : undefined}
+      onKeyDown={
+        tapMode
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOpen((o) => !o);
+              }
+            }
+          : undefined
+      }
+    >
+      {/* desktop 148 (Anne, 2026-11-20); phone 80 and tablet 100, just above the first version's 76/88 (Anne, 2026-11-22).
+          Then a thinner drawer front on phone (28) and tablet (36), desktop keeps 48, so the
+          box shrank by the same amount and the stickers keep the same room above them. */}
       {/* the row watches the viewport as a whole; each sticker follows */}
       <motion.ul
         aria-label="Tools I use"
-        className="absolute inset-x-0 bottom-[48px] flex items-end justify-center gap-1 px-1 tablet:gap-4 tablet:px-4 desktop:gap-6"
+        className="absolute inset-x-0 bottom-[var(--drawer)] flex items-end justify-between px-1 tablet:justify-center tablet:gap-4 tablet:px-4 desktop:gap-6"
         /* the row stands on the drawer's top edge; anything that drops lower than the drawer's bottom is cut off */
-        style={{ clipPath: "inset(-400px -400px -46px -400px)" }}
-        initial={reduce ? false : "hidden"}
-        whileInView="shown"
+        style={{ clipPath: "inset(-400px -400px calc(2px - var(--drawer)) -400px)" }}
+        onViewportEnter={() => setSeen(true)}
         viewport={{ once: true, amount: 0.5 }}
       >
-        {TOOLS.map((t, i) => (
-          <motion.li
-            key={t.name}
-            className="relative size-[26px] shrink-0 tablet:size-[50px] desktop:size-[64px]"
-            title={t.name}
-            variants={{
-              // tucked: about a third of each sticker sits behind the drawer front; on the way in they rise from lower
-              hidden: { y: "52%", rotate: t.tilt },
-              shown: { y: "36%", rotate: t.tilt, transition: { type: "spring", stiffness: 200, damping: 22, delay: i * 0.05 } },
-            }}
-            initial={reduce ? { y: "36%", rotate: t.tilt } : undefined}
-            whileHover={reduce ? undefined : { y: "-10%", rotate: 0, scale: 1.08, transition: { type: "spring", stiffness: 420, damping: 16 } }}
-          >
-            <span className="sr-only">{t.name}</span>
-            <Sticker tool={t} />
-          </motion.li>
-        ))}
+        {TOOLS.map((t, i) => {
+          const out = open;
+          return (
+            <motion.li
+              key={t.name}
+              /* phones: an eleventh of the row less a 6px gutter, so even tilted ~8deg the stickers keep clear of each other */
+              className="relative aspect-square w-[calc(100%/11-6px)] max-w-[30px] shrink-0 tablet:size-[50px] tablet:max-w-none desktop:size-[64px]"
+              title={t.name}
+              variants={{
+                // tucked: about a third of each sticker sits behind the drawer front; on the way in they rise from lower
+                hidden: { y: "52%", rotate: t.tilt, scale: 1 },
+                shown: {
+                  y: "36%",
+                  rotate: t.tilt,
+                  scale: 1,
+                  transition: { type: "spring", stiffness: 200, damping: 22, delay: settled ? 0 : i * 0.05 },
+                },
+                // drawer tapped: each jumps clean out of the drawer in turn, overshoots and bounces before it
+                // settles upright. 1.15x upright stays narrower than a sticker plus its gutter, so none overlap.
+                popped: {
+                  y: "-70%",
+                  rotate: [t.tilt, -t.tilt * 0.6, t.tilt * 0.3, 0],
+                  scale: 1.15,
+                  transition: {
+                    y: { type: "spring", stiffness: 520, damping: 10, mass: 0.8, delay: i * 0.045 },
+                    scale: { type: "spring", stiffness: 520, damping: 14, delay: i * 0.045 },
+                    rotate: { duration: 0.55, ease: "easeOut", delay: i * 0.045 },
+                  },
+                },
+              }}
+              initial={reduce ? { y: "36%", rotate: t.tilt } : "hidden"}
+              animate={out ? "popped" : seen || reduce ? "shown" : "hidden"}
+              onAnimationComplete={() => {
+                if (seen && !settled) setSettled(true);
+              }}
+              whileHover={
+                reduce || tapMode
+                  ? undefined
+                  : { y: "-10%", rotate: 0, scale: 1.08, transition: { type: "spring", stiffness: 420, damping: 16 } }
+              }
+            >
+              <span className="sr-only">{t.name}</span>
+              <Sticker tool={t} />
+            </motion.li>
+          );
+        })}
       </motion.ul>
 
       {/* the drawer front: stickers stand behind it, the pointer passes through it to them */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[48px] rounded-[14px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--drawer)] rounded-[10px] tablet:rounded-[12px] desktop:rounded-[14px]"
         style={{
           background: "var(--v2-board)",
           boxShadow: "0 -1px 0 var(--v2-line), 0 10px 24px -14px rgba(0,0,0,0.35)",
@@ -106,7 +181,7 @@ export function StickerPile() {
         {/* drawer handle */}
         <span
           aria-hidden
-          className="absolute left-1/2 top-1/2 h-[6px] w-[64px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="absolute left-1/2 top-1/2 h-[4px] w-[44px] tablet:h-[5px] tablet:w-[54px] desktop:h-[6px] desktop:w-[64px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ background: "var(--v2-line)" }}
         />
       </div>
