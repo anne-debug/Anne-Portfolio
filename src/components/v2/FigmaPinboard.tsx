@@ -210,6 +210,7 @@ function PinboardArt() {
               </div>
             </div>
           </div>
+          <PhotoHint />
           {/* typed weather line, right-aligned above the kitchen photos */}
           <div className="absolute right-[20px] top-[188px] w-[260px]" data-name="Weather">
             <WeatherCard />
@@ -268,6 +269,41 @@ function PinboardArt() {
     </div>
   );
 }
+/* A handwritten note telling visitors the photos open folders (Anne,
+   2026-12-17). It says "tap" on touch screens and "click" elsewhere, points
+   at the dance photo, and fades out for good once a photo has been opened.
+   pointer-events-none keeps it out of the board's drag handler. */
+const PHOTO_HINT_KEY = "about:photo-opened";
+function PhotoHint() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try { seen = localStorage.getItem(PHOTO_HINT_KEY) === "1"; } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage, only available after mount
+    setShow(!seen);
+    const retire = () => {
+      setShow(false);
+      try { localStorage.setItem(PHOTO_HINT_KEY, "1"); } catch {}
+    };
+    window.addEventListener(OPEN_FOLDER_EVENT, retire);
+    return () => window.removeEventListener(OPEN_FOLDER_EVENT, retire);
+  }, []);
+  return (
+    <div aria-hidden data-name="Photo hint"
+      className={`pointer-events-none absolute left-[440px] top-[192px] flex -rotate-6 flex-col items-start text-orange transition-opacity duration-500 ease-out ${show ? "opacity-100" : "opacity-0"}`}>
+      <p className="whitespace-nowrap text-[22px] leading-[0.95]" style={{ fontFamily: "var(--pinboard-hand)" }}>
+        <span className="[@media(pointer:coarse)]:hidden">click</span>
+        <span className="hidden [@media(pointer:coarse)]:inline">tap</span>
+        <br />a photo!
+      </p>
+      <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="-ml-[14px] mt-[2px]">
+        <path d="M34 2 C30 16 18 22 6 20" />
+        <path d="M12 14 L5 20 L13 25" />
+      </svg>
+    </div>
+  );
+}
+
 /** Figma 194:107, 800 wide; made 480 tall (from 407.2) to fit the weather note. Scale the complete composition together. */
 /** Dark mode comes from the pull cord in LampBoard: the board and its peg holes take their colours from CSS variables; the pinned things keep their own colours. */
 export function FigmaPinboard() {
