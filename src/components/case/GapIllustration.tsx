@@ -129,7 +129,17 @@ function Picture({ stage, still }: { stage: number; still: boolean }) {
         width={W}
         height={H}
         sizes="(width < 810px) 92vw, 560px"
-        className="absolute inset-0 h-full w-full"
+        className="theme-light-only absolute inset-0 h-full w-full"
+      />
+      {/* The dark page's copy: only the outer white is removed, so the desk,
+          pedestals and windows keep their light surfaces. */}
+      <Image
+        src="/images/ibm/gap/builder-isometric-dark.05567f90.png"
+        alt=""
+        width={W}
+        height={H}
+        sizes="(width < 810px) 92vw, 560px"
+        className="theme-dark-only absolute inset-0 h-full w-full"
       />
 
       <svg
