@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { AudienceCards } from "@/components/case/AudienceCards";
 import { CaseSection, Paragraphs } from "@/components/case/CaseParts";
-import { GapIllustration } from "@/components/case/GapIllustration";
+import { GapScene } from "@/components/case/GapIllustration";
 import { PasswordForm } from "@/components/case/PasswordGate";
 
 /**
@@ -77,9 +77,8 @@ export function LockedSection({
         />
       </CaseSection>
 
-      {/* Words left, picture right from tablet up; stacked on a phone. The
-          picture is one composition and scales as a whole. */}
-      <div className="grid w-full grid-cols-1 items-center gap-10 tablet:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Pins while the reader scrolls through it; see GapScene. */}
+      <GapScene>
         <CaseSection id="gap" title="The Gap" gap={10}>
           <Paragraphs
             items={[
@@ -87,8 +86,7 @@ export function LockedSection({
             ]}
           />
         </CaseSection>
-        <GapIllustration />
-      </div>
+      </GapScene>
 
       <CaseSection id="insight" title="Research & Core Insight" gap={10}>
         <div className="flex w-full flex-col gap-8">

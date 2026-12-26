@@ -97,7 +97,7 @@ export function AudienceCards() {
         return (
           <div
             key={role.key}
-            className={`flex gap-4 rounded-[8px] border bg-white p-6 ${
+            className={`flex gap-4 rounded-[8px] border bg-[#ffffff] p-6 ${
               instant ? "" : "transition-[border-color,box-shadow,opacity] duration-700 ease-[cubic-bezier(0.2,0,0.38,0.9)]"
             }`}
             style={{

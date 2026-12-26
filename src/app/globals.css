@@ -1950,3 +1950,40 @@ body {
     visibility: hidden;
   }
 }
+
+/* The Gap scene on the IBM case study (GapIllustration.tsx). A pulse runs
+   from the builder's desk to the place being shown, and that place's node
+   gets a ring. */
+.gap-pulse {
+  offset-rotate: 0deg;
+  animation: gap-pulse 900ms cubic-bezier(0.2, 0, 0.38, 0.9) forwards;
+}
+@keyframes gap-pulse {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+.gap-ring {
+  animation: gap-ring 1.6s ease-out infinite;
+}
+@keyframes gap-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+/* The art has a white background. On the light page it multiplies into the
+   cream; on the dark page white surfaces are the drawing, so it sits on a
+   pale panel instead. */
+.gap-canvas {
+  /* The page colour, so multiply has something to blend into inside the
+     pinned layer. */
+  background: var(--color-off-white);
+}
+.gap-art {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .gap-art {
+  mix-blend-mode: normal;
+}
+[data-theme="dark"] .gap-canvas {
+  background: #ffffff;
+  border-radius: 16px;
+}
