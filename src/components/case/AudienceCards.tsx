@@ -6,10 +6,9 @@ import { useEffect, useRef, useState } from "react";
  * Builders and Admins, as the research playback set them out (Target User,
  * slides 6 and 7), and the turn the research took between them.
  *
- * Both cards arrive equal. Once they are in view, Admins steps back to a
- * muted card and Builders takes IBM blue: the same move slide 7 makes, and
- * the move the section's text describes — testing pushed the work from a
- * fleet-wide view toward the builder.
+ * Scroll-driven: as the cards come up the screen Builders takes IBM blue,
+ * and a little further on Admins lights up too, the way the playback slides
+ * bring the roles in one after the other.
  *
  * The definitions are the playback's own wording. With reduced motion the
  * final state is shown straight away.
@@ -57,68 +56,66 @@ function RoleIcon({ role }: { role: (typeof ROLES)[number]["key"] }) {
 
 export function AudienceCards() {
   const ref = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState(false);
+  /** How many cards are lit: 0, then Builders, then Builders and Admins. */
+  const [lit, setLit] = useState(0);
   const [instant, setInstant] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          setInstant(true);
-          setFocused(true);
-          return;
-        }
-        /* A beat with both cards equal first, so the change is seen. */
-        timer = setTimeout(() => setFocused(true), 900);
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(node);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (reduce.matches) {
+        setInstant(true);
+        setLit(2);
+        return;
+      }
+      /* Builders lights as the cards come up the screen; Admins joins it a
+         little further on. Scrolling back up turns them off again. */
+      const top = node.getBoundingClientRect().top / window.innerHeight;
+      setLit(top < 0.45 ? 2 : top < 0.75 ? 1 : 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      io.disconnect();
-      if (timer) clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className="grid w-full grid-cols-1 gap-5 tablet:grid-cols-2"
-    >
-      {ROLES.map((role) => {
-        const lead = role.key === "builders";
-        const active = focused && lead;
-        const muted = focused && !lead;
+    <div ref={ref} className="grid w-full grid-cols-1 gap-5 tablet:grid-cols-2">
+      {ROLES.map((role, i) => {
+        const active = lit > i;
         return (
           <div
             key={role.key}
-            className={`flex gap-4 rounded-[8px] border bg-[#ffffff] p-6 ${
-              instant ? "" : "transition-[border-color,box-shadow,opacity] duration-700 ease-[cubic-bezier(0.2,0,0.38,0.9)]"
+            className={`flex gap-4 rounded-[8px] border bg-white p-6 ${
+              instant
+                ? ""
+                : "transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.2,0,0.38,0.9)]"
             }`}
             style={{
-              borderColor: active ? IBM_BLUE : "#e0e0e0",
+              borderColor: active ? IBM_BLUE : "var(--color-grey-100)",
               boxShadow: active ? `0 0 0 1px ${IBM_BLUE}` : "none",
-              opacity: muted ? 0.4 : 1,
             }}
           >
             <span
-              className={`shrink-0 pt-0.5 ${instant ? "" : "transition-colors duration-700"}`}
-              style={{ color: active ? IBM_BLUE : "#525252" }}
+              className={`shrink-0 pt-0.5 ${instant ? "" : "transition-colors duration-500"}`}
+              style={{ color: active ? IBM_BLUE : "var(--color-light-grey)" }}
             >
               <RoleIcon role={role.key} />
             </span>
             <div className="flex flex-col gap-1.5">
-              <p className="ts-heading-6 m-0 text-left !text-[#161616]">
-                {role.title}
-              </p>
-              <p className="ts-body m-0 text-left !text-[#525252]">
-                {role.body}
-              </p>
+              <p className="ts-heading-6 m-0 text-left">{role.title}</p>
+              <p className="ts-body m-0 text-left">{role.body}</p>
             </div>
           </div>
         );

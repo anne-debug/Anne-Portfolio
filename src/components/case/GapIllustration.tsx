@@ -120,18 +120,16 @@ function Picture({ stage, still }: { stage: number; still: boolean }) {
 
   return (
     <div
-      className="gap-canvas relative w-full select-none"
+      className="relative w-full select-none"
       style={{ aspectRatio: `${W} / ${H}`, containerType: "inline-size" }}
     >
-      {/* White-background art. On the light page it multiplies into the
-          cream; on the dark page the canvas becomes a pale panel for it. */}
       <Image
-        src="/images/ibm/gap/builder-isometric.832c0590.png"
+        src="/images/ibm/gap/builder-isometric.1c694d69.png"
         alt="An isometric illustration of a builder at a laptop, linked by dotted lines to a stack of platform screens, a security shield, a cloud and a phone."
         width={W}
         height={H}
         sizes="(width < 810px) 92vw, 560px"
-        className="gap-art absolute inset-0 h-full w-full"
+        className="absolute inset-0 h-full w-full"
       />
 
       <svg
@@ -252,27 +250,6 @@ function Picture({ stage, still }: { stage: number; still: boolean }) {
   );
 }
 
-/** Five dots and a count, in the corner under the picture. */
-function Progress({ stage }: { stage: number }) {
-  const shown = Math.min(stage, TILES.length);
-  return (
-    <div aria-hidden className="flex items-center gap-3 font-mono text-[13px] text-light-grey">
-      <span className="tabular-nums">
-        {String(shown).padStart(2, "0")} / {String(TILES.length).padStart(2, "0")}
-      </span>
-      <span className="flex gap-1.5">
-        {TILES.map((t, i) => (
-          <span
-            key={t.kind}
-            className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
-            style={{ background: i < shown ? "#0F62FE" : "currentColor", opacity: i < shown ? 1 : 0.35 }}
-          />
-        ))}
-      </span>
-    </div>
-  );
-}
-
 /**
  * The pinned scene: `children` is the section's heading and text, on the
  * left from tablet up and under the picture on a phone.
@@ -328,9 +305,8 @@ export function GapScene({ children }: { children: ReactNode }) {
       >
         <div className="grid w-full grid-cols-1 items-center gap-6 tablet:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] tablet:gap-10">
           <div className="order-2 tablet:order-1">{children}</div>
-          <div className="order-1 flex w-full flex-col gap-3 tablet:order-2">
+          <div className="order-1 w-full tablet:order-2">
             <Picture stage={stage} still={still} />
-            {!still && <Progress stage={stage} />}
           </div>
         </div>
       </div>
