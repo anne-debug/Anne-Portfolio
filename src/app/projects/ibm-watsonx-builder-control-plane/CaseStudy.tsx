@@ -667,16 +667,19 @@ function ExpandableShot({
 
 /** What the rail lists while the later sections are locked. */
 const LOCKED_SECTIONS: SidebarEntry[] = [
-  { id: "overview", label: "Project Overview" },
-  { id: "project-context", label: "Project Context" },
-  { id: "problem", label: "The Problem" },
+  { id: "overview", label: "Overview" },
+  { id: "gap", label: "The Gap" },
+  { id: "insight", label: "Research & Core Insight" },
+  { id: "outcome", label: "Outcome" },
+  { id: "takeaways", label: "Key Takeaways" },
   { id: "full-case-study", label: "Full case study" },
 ];
 
 export function CaseStudy({
   /**
-   * Given by `page.tsx` to a visitor without access: the password card, shown
-   * in place of every section from My Role down. Absent once the visitor
+   * Given by `page.tsx` to a visitor without access: the short public story
+   * and the password form, shown under the hero in place of every original
+   * section. Absent once the visitor
    * is let in, and the whole case study renders.
    */
   locked,
@@ -832,6 +835,10 @@ export function CaseStudy({
       {/* The rule the other case studies draw under their heroes. */}
       <span className="h-px w-full bg-grey-100" aria-hidden />
 
+      {/* Everything below the hero is the protected part. A visitor without
+          access gets `locked` here instead, and none of these sections are
+          rendered, so none of them reach the HTML. */}
+      {locked ?? (
       <div className="flex w-full flex-col gap-[90px]">
         {/* ---- Project Overview ---------------------------------------- */}
         <CaseSection id="overview" title="Project Overview" gap={10}>
@@ -1030,11 +1037,6 @@ export function CaseStudy({
           </div>
         </CaseSection>
 
-        {/* Everything from My Role down is the locked part. A visitor without
-            access gets `locked` here instead, and none of these sections are
-            rendered, so none of them reach the HTML. */}
-        {locked ?? (
-        <>
         {/* ---- My Role ------------------------------------------------- */}
         {/*
           One section, no cards. Two bordered panels for two of the three
@@ -1256,9 +1258,8 @@ export function CaseStudy({
             ]}
           />
         </CaseSection>
-        </>
-        )}
       </div>
+      )}
     </CaseShell>
   );
 }

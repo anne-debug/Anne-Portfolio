@@ -9,9 +9,9 @@ import { LockedSection } from "./LockedSection";
  * A case study whose opening is public and whose rest is protected.
  *
  * The decision is made here, on the server, before anything is rendered. A
- * visitor without access gets `CaseStudy` with `locked` set: the hero through
- * The Problem, then the password card. The sections from My Role down are
- * never rendered for them, so none of their markup, text or image URLs appear
+ * visitor without access gets `CaseStudy` with `locked` set: the original
+ * hero, then a short public story and the password form. The original
+ * sections are never rendered for them, so none of their markup, text or image URLs appear
  * in the HTML or the Flight payload. There is no hidden content to find in the
  * page source.
  *
