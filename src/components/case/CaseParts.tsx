@@ -75,8 +75,7 @@ export function CaseHeader({
   category: string;
   /** A string, or markup when a page needs to choose its own line break. */
   title: ReactNode;
-  /** Optional: the Builder Control Plane overview has no line under its title. */
-  description?: string;
+  description: string;
   meta: MetaEntry[];
   /** Space between the title and its short description; Framer varies it. */
   titleGap?: number;
@@ -134,15 +133,13 @@ export function CaseHeader({
             >
               {title}
             </h1>
-            {description ? (
-              <p
-                className={`w-full text-left ${
-                  legacy ? "ts-body text-grey-200" : "ts-body-large-fluid"
-                }`}
-              >
-                {description}
-              </p>
-            ) : null}
+            <p
+              className={`w-full text-left ${
+                legacy ? "ts-body text-grey-200" : "ts-body-large-fluid"
+              }`}
+            >
+              {description}
+            </p>
           </div>
 
           {/* Four across once there is room; two by two below that, so the facts

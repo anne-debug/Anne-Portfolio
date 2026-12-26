@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { Reveal } from "@/components/case/CaseExtras";
 import { HomeFinal, HomeV1, HomeV2 } from "@/components/case/wireframe/home";
@@ -664,7 +665,24 @@ function ExpandableShot({
 /* Page                                                                        */
 /* -------------------------------------------------------------------------- */
 
-export function CaseStudy() {
+/** What the rail lists while the later sections are locked. */
+const LOCKED_SECTIONS: SidebarEntry[] = [
+  { id: "overview", label: "Project Overview" },
+  { id: "project-context", label: "Project Context" },
+  { id: "problem", label: "The Problem" },
+  { id: "full-case-study", label: "Full case study" },
+];
+
+export function CaseStudy({
+  /**
+   * Given by `page.tsx` to a visitor without access: the password card, shown
+   * in place of every section from My Role down. Absent once the visitor
+   * is let in, and the whole case study renders.
+   */
+  locked,
+}: {
+  locked?: ReactNode;
+} = {}) {
   return (
     <CaseShell
       current="ibm-watsonx-builder-control-plane"
@@ -677,7 +695,10 @@ export function CaseStudy() {
       */
       sidebar={
         /* the rail is orange like every other case study (Anne, 2026-11-16) */
-        <SidebarNav entries={SECTIONS} darkZone={HERO_FIELD_ID} />
+        <SidebarNav
+            entries={locked ? LOCKED_SECTIONS : SECTIONS}
+            darkZone={HERO_FIELD_ID}
+          />
       }
       moreVariant="compact"
       canvasWidth={1200}
@@ -1009,6 +1030,11 @@ export function CaseStudy() {
           </div>
         </CaseSection>
 
+        {/* Everything from My Role down is the locked part. A visitor without
+            access gets `locked` here instead, and none of these sections are
+            rendered, so none of them reach the HTML. */}
+        {locked ?? (
+        <>
         {/* ---- My Role ------------------------------------------------- */}
         {/*
           One section, no cards. Two bordered panels for two of the three
@@ -1230,6 +1256,8 @@ export function CaseStudy() {
             ]}
           />
         </CaseSection>
+        </>
+        )}
       </div>
     </CaseShell>
   );

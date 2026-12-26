@@ -3,16 +3,17 @@ import type { Metadata } from "next";
 import { hasAccess, isUnconfigured } from "@/lib/ibm-access";
 
 import { CaseStudy } from "./CaseStudy";
-import { Overview } from "./Overview";
+import { LockedSection } from "./LockedSection";
 
 /**
- * A public overview in front of a protected case study.
+ * A case study whose opening is public and whose rest is protected.
  *
  * The decision is made here, on the server, before anything is rendered. A
- * visitor without access gets `Overview`: a short public summary that ends in
- * the password form. `CaseStudy` is
- * never called, so none of its markup, text or image URLs appear in the HTML or
- * in the Flight payload. There is no hidden content to find in the page source.
+ * visitor without access gets `CaseStudy` with `locked` set: the hero through
+ * The Problem, then the password card. The sections from My Role down are
+ * never rendered for them, so none of their markup, text or image URLs appear
+ * in the HTML or the Flight payload. There is no hidden content to find in the
+ * page source.
  *
  * Reading the cookie opts this route out of static prerendering, which is what
  * we want: a password screen that could be cached and served to everyone would
@@ -34,6 +35,13 @@ export default async function IbmWatsonxBuilderControlPlanePage() {
   if (await hasAccess()) return <CaseStudy />;
 
   return (
-    <Overview contactEmail={CONTACT_EMAIL} unconfigured={isUnconfigured()} />
+    <CaseStudy
+      locked={
+        <LockedSection
+          contactEmail={CONTACT_EMAIL}
+          unconfigured={isUnconfigured()}
+        />
+      }
+    />
   );
 }
