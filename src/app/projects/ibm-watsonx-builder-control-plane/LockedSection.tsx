@@ -1,6 +1,8 @@
 import Image from "next/image";
 
+import { AudienceCards } from "@/components/case/AudienceCards";
 import { CaseSection, Paragraphs } from "@/components/case/CaseParts";
+import { GapIllustration } from "@/components/case/GapIllustration";
 import { PasswordForm } from "@/components/case/PasswordGate";
 
 /**
@@ -75,20 +77,28 @@ export function LockedSection({
         />
       </CaseSection>
 
-      <CaseSection id="gap" title="The Gap" gap={10}>
-        <Paragraphs
-          items={[
-            "Builders didn\u2019t have a home base. They reached their work mostly through the chatbot, then moved between different parts of the platform to find recent work, spot failures, or check how an agent was performing.",
-          ]}
-        />
-      </CaseSection>
+      {/* Words left, picture right from tablet up; stacked on a phone. The
+          picture is one composition and scales as a whole. */}
+      <div className="grid w-full grid-cols-1 items-center gap-10 tablet:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <CaseSection id="gap" title="The Gap" gap={10}>
+          <Paragraphs
+            items={[
+              "Builders didn\u2019t have a home base. They reached their work mostly through the chatbot, then moved between different parts of the platform to find recent work, spot failures, or check how an agent was performing.",
+            ]}
+          />
+        </CaseSection>
+        <GapIllustration />
+      </div>
 
       <CaseSection id="insight" title="Research & Core Insight" gap={10}>
+        <div className="flex w-full flex-col gap-8">
         <Paragraphs
           items={[
             "We ran 10 interviews (8 builders, 2 admins), collected 13 survey responses, and tested our concepts with 7 participants. Our first concept centered on fleet-wide health dashboards. Testing pushed us the other way: builders wanted their recent work, issues they could act on, and drilldowns into the specific artifacts they own.",
           ]}
         />
+        <AudienceCards />
+        </div>
       </CaseSection>
 
       <CaseSection id="outcome" title="Outcome" gap={10}>
