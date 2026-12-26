@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 
-import { PasswordGate } from "@/components/case/PasswordGate";
 import { hasAccess, isUnconfigured } from "@/lib/ibm-access";
 
 import { CaseStudy } from "./CaseStudy";
+import { Overview } from "./Overview";
 
 /**
- * The only protected route in the portfolio.
+ * A public overview in front of a protected case study.
  *
  * The decision is made here, on the server, before anything is rendered. A
- * visitor without access gets `PasswordGate` and nothing else — `CaseStudy` is
+ * visitor without access gets `Overview`: a short public summary that ends in
+ * the password form. `CaseStudy` is
  * never called, so none of its markup, text or image URLs appear in the HTML or
  * in the Flight payload. There is no hidden content to find in the page source.
  *
@@ -20,8 +21,9 @@ import { CaseStudy } from "./CaseStudy";
 
 export const metadata: Metadata = {
   title: "IBM watsonx Builder Control Plane — Anne Lin",
-  /* Deliberately thin, and `noindex`: the page is not for search results. */
-  description: "A password-protected case study.",
+  /* Still `noindex` until Anne decides the overview should be searchable. */
+  description:
+    "Builder Control Plane @ IBM watsonx Orchestrate: a six-week internship project. Overview public, full case study password-protected.",
   robots: { index: false, follow: false },
 };
 
@@ -32,11 +34,6 @@ export default async function IbmWatsonxBuilderControlPlanePage() {
   if (await hasAccess()) return <CaseStudy />;
 
   return (
-    <PasswordGate
-      title="IBM watsonx Builder Control Plane"
-      blurb="This case study contains work completed during my IBM internship. Please enter the password to view the project."
-      contactEmail={CONTACT_EMAIL}
-      unconfigured={isUnconfigured()}
-    />
+    <Overview contactEmail={CONTACT_EMAIL} unconfigured={isUnconfigured()} />
   );
 }
