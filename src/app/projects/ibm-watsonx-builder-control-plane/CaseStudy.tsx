@@ -832,8 +832,9 @@ export function CaseStudy({
         <IbmHeroArt />
       </section>
 
-      {/* The rule the other case studies draw under their heroes. */}
-      <span className="h-px w-full bg-grey-100" aria-hidden />
+      {/* The rule the other case studies draw under their heroes. The short
+          public version goes straight from the hero to Overview. */}
+      {!locked && <span className="h-px w-full bg-grey-100" aria-hidden />}
 
       {/* Everything below the hero is the protected part. A visitor without
           access gets `locked` here instead, and none of these sections are
