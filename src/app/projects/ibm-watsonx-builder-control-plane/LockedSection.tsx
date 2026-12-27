@@ -13,7 +13,7 @@ import { PasswordForm } from "@/components/case/PasswordGate";
  * `router.refresh()` re-renders the route, and the full case study replaces
  * all of this.
  *
- * The copy is Anne's; the Overview was rewritten to read livelier. Section titles and body use the same
+ * The copy is Anne's, verbatim. Section titles and body use the same
  * `CaseSection` and `Paragraphs` the full study uses, so it reads as one page.
  * The ending follows the reference Anne named: no card, a centred block with
  * a heading, one line and the form.
@@ -71,7 +71,7 @@ export function LockedSection({
       <CaseSection id="overview" title="Overview" gap={10}>
         <Paragraphs
           items={[
-            "Six weeks, five design interns, and one question: where should builders start? On IBM watsonx Orchestrate, we explored a Builder Control Plane, a home base for the agents, workflows, and tools builders create and maintain. I worked on research and testing across the project and led the design of Issues and Metrics.",
+            "Over six weeks on IBM watsonx Orchestrate, I worked with four other design interns to explore a Builder Control Plane: a dedicated starting point for builders who create and maintain agents, workflows, and tools. I took part in research and testing across the project and had primary design responsibility for Issues and Metrics.",
           ]}
         />
       </CaseSection>
