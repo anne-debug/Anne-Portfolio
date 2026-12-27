@@ -36,11 +36,11 @@ const OUTCOMES: [string, string][] = [
 
 const TAKEAWAYS: [string, string][] = [
   [
-    "A \u201cyes\u201d doesn\u2019t always mean they need it.",
+    "A \u201cyes\u201d doesn\u2019t always mean they need it:",
     "Builders often agreed a feature was useful when it was really a nice-to-have. Follow-up questions about their actual workflow helped us tell the two apart.",
   ],
   [
-    "Go back to the core task.",
+    "Go back to the core task:",
     "Metrics took the most time, partly because many builders are also admins. What held up across roles was helping people find the artifacts they care about.",
   ],
 ];
