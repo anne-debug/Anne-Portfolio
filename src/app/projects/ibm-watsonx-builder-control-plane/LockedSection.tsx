@@ -66,7 +66,8 @@ export function LockedSection({
   unconfigured: boolean;
 }) {
   return (
-    <div className="flex w-full flex-col gap-[90px]">
+    /* Extra room above Overview, since no rule marks the end of the hero. */
+    <div className="flex w-full flex-col gap-[90px] pt-[30px] tablet:pt-[50px]">
       <CaseSection id="overview" title="Overview" gap={10}>
         <Paragraphs
           items={[
