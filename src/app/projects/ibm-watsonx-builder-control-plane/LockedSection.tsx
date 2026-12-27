@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 import { AudienceCards } from "@/components/case/AudienceCards";
 import { CaseSection, Paragraphs } from "@/components/case/CaseParts";
@@ -125,13 +124,6 @@ export function LockedSection({
         aria-labelledby="locked-heading"
         className="flex w-full flex-col items-center gap-6 pt-10 text-center"
       >
-        <Image
-          src="/images/ibm/card/bob.5b28425e.png"
-          alt=""
-          width={312}
-          height={482}
-          className="h-auto w-[64px]"
-        />
         <div className="flex w-full flex-col items-center gap-3">
           <h2 id="locked-heading" className="ts-heading-5 w-full text-center">
             The full story is locked for now
