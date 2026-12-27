@@ -40,8 +40,8 @@ const TAKEAWAYS: [string, string][] = [
     "Builders often agreed a feature was useful when it was really a nice-to-have. Follow-up questions about their actual workflow helped us tell the two apart.",
   ],
   [
-    "Go back to the core task:",
-    "Metrics took the most time, partly because many builders are also admins. What held up across roles was helping people find the artifacts they care about.",
+    "Find common patterns across different user needs:",
+    "The Metrics page took us the longest to design, partly because many builders also take on admin responsibilities. As we explored the needs of both roles, we identified a shared task: helping users quickly find and monitor the artifacts they care about.",
   ],
 ];
 
