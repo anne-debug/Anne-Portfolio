@@ -16,8 +16,7 @@ import { PasswordForm } from "@/components/case/PasswordGate";
  * The copy is Anne's, verbatim. Section titles and body use the same
  * `CaseSection` and `Paragraphs` the full study uses, so it reads as one page.
  * The ending follows the reference Anne named: no card, a centred block with
- * a small illustration, a heading, one line and the form. Bob is the asset the
- * public project card already draws.
+ * a heading, one line and the form.
  */
 
 const OUTCOMES: [string, string][] = [
@@ -122,7 +121,7 @@ export function LockedSection({
       <section
         id="full-case-study"
         aria-labelledby="locked-heading"
-        className="flex w-full flex-col items-center gap-6 pt-10 text-center"
+        className="flex w-full flex-col items-center gap-6 text-center"
       >
         <div className="flex w-full flex-col items-center gap-3">
           <h2 id="locked-heading" className="ts-heading-5 w-full text-center">

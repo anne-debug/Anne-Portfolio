@@ -266,12 +266,16 @@ function Picture({ stage, still }: { stage: number; still: boolean }) {
  */
 export function GapScene({ children }: { children: ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const stick = useRef<HTMLDivElement>(null);
+  const run = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
   const [still, setStill] = useState(false);
 
   useEffect(() => {
     const node = wrap.current;
-    if (!node) return;
+    const pinned = stick.current;
+    const tail = run.current;
+    if (!node || !pinned || !tail) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
@@ -282,9 +286,13 @@ export function GapScene({ children }: { children: ReactNode }) {
         setStage(LAST);
         return;
       }
+      // The scene pins once its top reaches the sticky offset and stays
+      // pinned for the length of the spacer after it.
+      const top = parseFloat(getComputedStyle(pinned).top) || 0;
+      const length = tail.offsetHeight;
       const rect = node.getBoundingClientRect();
-      const run = rect.height - window.innerHeight;
-      const p = run > 0 ? Math.min(1, Math.max(0, -rect.top / run)) : 1;
+      const p =
+        length > 0 ? Math.min(1, Math.max(0, (top - rect.top) / length)) : 1;
       setStage(Math.min(LAST, Math.floor(p * (LAST + 1))));
     };
     const onScroll = () => {
@@ -302,15 +310,17 @@ export function GapScene({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    /* The tall wrapper is the scroll the story takes; the sticky child is
-       what stays on screen. Shorter on a phone. Without motion it is just
-       the child. */
-    <div ref={wrap} className={still ? "w-full" : "w-full h-[220vh] tablet:h-[300vh]"}>
+    /* The scene starts right after the section above, at the same gap as
+       every other section, then pins near the middle of the screen while
+       the spacer after it scrolls by. The spacer is the scroll the story
+       takes, shorter on a phone. Without motion there is no pin. */
+    <div ref={wrap} className="w-full">
       <div
+        ref={stick}
         className={
           still
             ? "w-full"
-            : "sticky top-0 flex h-[100svh] w-full items-center pt-[72px] tablet:pt-0"
+            : "sticky top-[max(88px,calc(50svh-240px))] w-full"
         }
       >
         <div className="grid w-full grid-cols-1 items-center gap-6 tablet:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] tablet:gap-10">
@@ -320,6 +330,11 @@ export function GapScene({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
+      <div
+        ref={run}
+        aria-hidden
+        className={still ? "hidden" : "h-[120vh] tablet:h-[200vh]"}
+      />
     </div>
   );
 }
