@@ -1902,11 +1902,12 @@ body {
 }
 
 /* Project tags (case-study headers, More Projects, home project cards): the
-   dark charcoal pill in light mode, cream in dark mode. Orange is kept for
-   calls to action only (Anne, 2026-11-17). */
+   dark charcoal pill in light mode, the site orange in dark mode (Anne,
+   2026-12-27; it was cream before). Near-black text, as on the dark-mode
+   password button: white on this orange is only about 3:1. */
 [data-theme="dark"] .project-tag:not([data-theme="light"] *) {
-  background-color: rgb(248, 246, 243);
-  color: rgb(26, 26, 26);
+  background-color: var(--color-orange);
+  color: rgb(24, 24, 26);
 }
 
 /* My Projects rows: in dark mode the hover fill is the same lighter grey as
@@ -1918,8 +1919,8 @@ body {
 /* IBM Builder: its hero is charcoal in light mode too, so the tag there is
    orange in both modes (CaseStudy.tsx). */
 .ibm-hero-tag .project-tag {
-  background-color: rgb(248, 246, 243);
-  color: rgb(26, 26, 26);
+  background-color: var(--color-orange);
+  color: rgb(24, 24, 26);
 }
 
 /* Home hero clip: the page gutter on phones, Framer's 40px column from 810 up. */
